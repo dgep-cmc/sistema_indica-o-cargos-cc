@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Nomeações - CMC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root { --cmc-blue: #004a8d; --light-bg: #f8f9fa; }
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .navbar-cmc { background: white; border-bottom: 4px solid var(--cmc-blue); padding: 10px 0; margin-bottom: 20px; }
+        .logo-img { height: 85px; width: auto; }
+        .nav-tabs .nav-link { color: #666; font-weight: bold; border: none; padding: 12px 25px; }
+        .nav-tabs .nav-link.active { color: var(--cmc-blue); border-bottom: 3px solid var(--cmc-blue); background: white; }
+        .card-form { border: none; border-radius: 0 0 12px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); padding: 30px; background: white; }
+        .secao-form { background: var(--light-bg); padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #e9ecef; }
+        .titulo-agrupador { font-size: 0.9rem; font-weight: 800; color: var(--cmc-blue); text-transform: uppercase; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+
+        /* Estilo PDF Profissional */
+        .pdf-container { display: none; width: 210mm; background: white; font-family: "Arial", sans-serif; color: #000; }
+        .pdf-page { border: 1px solid #333; border-radius: 15px; margin: 10mm; padding: 10mm 15mm; min-height: 260mm; position: relative; }
+        .pdf-form-id { position: absolute; top: 10mm; right: 15mm; font-size: 7pt; color: #888; text-transform: uppercase; }
+        .pdf-header-grid { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 20px; margin-bottom: 30px; padding-top: 5mm; }
+        .pdf-logo { width: 90px; }
+        .pdf-header-text { text-align: left; border-left: 1px solid #eee; padding-left: 20px; }
+        .pdf-titulo-doc { font-size: 12pt; font-weight: 900; color: #000; text-transform: uppercase; display: block; letter-spacing: 0.5px; }
+        .pdf-subtitulo-doc { font-size: 8pt; color: #666; text-transform: uppercase; margin-top: 2px; display: block; }
+        
+        .grid-dados { width: 100%; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; margin-bottom: 10px; border-collapse: separate; border-spacing: 0; }
+        .grid-row { display: flex; border-bottom: 1px solid #e0e0e0; font-size: 7.5pt; }
+        .grid-row:last-child { border-bottom: none; }
+        .grid-row:nth-child(even) { background-color: #fcfcfc; }
+        .label-c { font-weight: bold; padding: 6px 10px; border-right: 1px solid #e0e0e0; width: 160px; flex-shrink: 0; text-transform: uppercase; font-size: 6.5pt; }
+        .valor-c { padding: 6px 10px; flex-grow: 1; color: #000; font-weight: normal; }
+        .lgpd-txt { font-size: 6.5pt; text-align: justify; border: 1px solid #ccc; padding: 8px; margin-top: 10px; line-height: 1.2; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar-cmc">
+    <div class="container d-flex align-items-center justify-content-between">
+        <img src="brasao_cmc.png" alt="Logo CMC" class="logo-img">
+        <h4 class="mb-0 fw-bold">Gestão de Nomeações</h4>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <ul class="nav nav-tabs container" id="abasPrincipal">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabF1">FORMULÁRIO 1</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabF2">FORMULÁRIO 2</button></li>
+    </ul>
+
+    <div class="tab-content shadow-sm">
+        <div class="tab-pane fade show active" id="tabF1">
+            <div class="card-form">
+                <h5 class="titulo-sessao">Identificação da Indicação</h5>
+                <form id="formF1" class="row g-3">
+                    <div class="col-md-6"><label class="form-label fw-bold">Vereador(a)</label><input type="text" id="f1_ver" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label fw-bold">Nomeado(a)</label><input type="text" id="f1_nom" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Lotação</label><select id="f1_lot" class="form-select" onchange="filtCargos()"><option value="">Carregando...</option></select></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Cargo</label><select id="f1_car" class="form-select" onchange="vincSim()"><option value="">Selecione...</option></select></div>
+                    <div class="col-md-2"><label class="form-label fw-bold">Símbolo</label><input type="text" id="f1_sim" class="form-control bg-light" readonly></div>
+                    <div class="col-md-2"><label class="form-label fw-bold">Início</label><input type="date" id="f1_dat" class="form-control" required></div>
+                    <div class="col-12 text-end mt-4"><button type="button" onclick="gerarF1()" class="btn btn-primary px-5">GERAR FORMULÁRIO 1</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabF2">
+            <div class="card-form">
+                <form id="formF2">
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-person"></i> Identificação Pessoal</div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label fw-bold">Nome Completo</label><input type="text" id="f2_nome" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Nascimento</label><input type="date" id="f2_nasc" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">Estado Civil</label><input type="text" id="f2_civil" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Naturalidade</label><input type="text" id="f2_nat" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Nacionalidade</label><input type="text" id="f2_nac" class="form-control"></div>
+                            <div class="col-md-4"><label class="form-label fw-bold">Raça/Cor</label><input type="text" id="f2_cor" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-file-earmark-text"></i> Documentos e Endereço</div>
+                        <div class="row g-3">
+                            <div class="col-md-3"><label class="form-label fw-bold">RG</label><input type="text" id="f2_rg" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">CPF</label><input type="text" id="f2_cpf" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">PIS/PASEP</label><input type="text" id="f2_pis" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label fw-bold">CTPS (Nº/Série)</label><input type="text" id="f2_ctp" class="form-control"></div>
+                            <div class="col-md-12"><label class="form-label fw-bold">Endereço Completo</label><input type="text" id="f2_end" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="secao-form">
+                        <div class="titulo-agrupador"><i class="bi bi-people"></i> Família e Dependentes</div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label fw-bold">Filiação 1</label><input type="text" id="f2_pa1" class="form-control"></div>
+                            <div class="col-md-6"><label class="form-label fw-bold">Filiação 2</label><input type="text" id="f2_pa2" class="form-control"></div>
+                            <div class="col-12 mt-2"><strong>Dependentes (Até 5):</strong></div>
+                            <div class="col-md-6"><input type="text" id="f2_h1n" class="form-control mb-1" placeholder="Nome Dependente 1"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h1d" class="form-control mb-1"></div>
+                            <div class="col-md-3"><input type="text" id="f2_h1c" class="form-control mb-1" placeholder="CPF"></div>
+                            
+                            <div class="col-md-6"><input type="text" id="f2_h2n" class="form-control mb-1" placeholder="Nome Dependente 2"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h2d" class="form-control mb-1"></div>
+                            <div class="col-md-3"><input type="text" id="f2_h2c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-6"><input type="text" id="f2_h3n" class="form-control mb-1" placeholder="Nome Dependente 3"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h3d" class="form-control mb-1"></div>
+                            <div class="col-md-3"><input type="text" id="f2_h3c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-6"><input type="text" id="f2_h4n" class="form-control mb-1" placeholder="Nome Dependente 4"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h4d" class="form-control mb-1"></div>
+                            <div class="col-md-3"><input type="text" id="f2_h4c" class="form-control mb-1" placeholder="CPF"></div>
+
+                            <div class="col-md-6"><input type="text" id="f2_h5n" class="form-control mb-1" placeholder="Nome Dependente 5"></div>
+                            <div class="col-md-3"><input type="date" id="f2_h5d" class="form-control mb-1"></div>
+                            <div class="col-md-3"><input type="text" id="f2_h5c" class="form-control mb-1" placeholder="CPF"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 text-end mt-2"><button type="button" onclick="gerarF2()" class="btn btn-success px-5">GERAR FORMULÁRIO 2</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pdfF2" class="pdf-container">
+    <div class="pdf-page">
+        <div class="pdf-form-id">Formulário 2</div>
+        <div class="pdf-header-grid">
+            <img src="brasao_cmc.png" class="pdf-logo">
+            <div class="pdf-header-text">
+                <span class="pdf-titulo-doc">Dados Cadastrais para Nomeação</span>
+                <span class="pdf-subtitulo-doc">Câmara Municipal de Curitiba</span>
+            </div>
+        </div>
+
+        <div class="grid-dados">
+            <div class="grid-row"><div class="label-c">Nome</div><div id="o2_nome" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Data Nasc</div><div id="o2_nasc" class="valor-c"></div><div class="label-c">Estado Civil</div><div id="o2_civil" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Filiação</div><div id="o2_fili" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">RG/CPF</div><div id="o2_docs" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Endereço</div><div id="o2_end" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 1</div><div id="o2_d1" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 2</div><div id="o2_d2" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 3</div><div id="o2_d3" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 4</div><div id="o2_d4" class="valor-c"></div></div>
+            <div class="grid-row"><div class="label-c">Dependente 5</div><div id="o2_d5" class="valor-c"></div></div>
+        </div>
+
+        <div class="lgpd-txt">CONSENTIMENTO: Ao assinar o presente termo, consinto e concordo que a Câmara Municipal de Curitiba tome decisões referentes ao tratamento de seus dados pessoais, conforme a Lei nº 13.709/2018 (LGPD).</div>
+        <div style="text-align:right; margin-top:20px; font-size:10pt; font-weight:normal">Curitiba, <span id="o2_hoje"></span>.</div>
+        <div style="margin-top:40px; text-align:center"><div style="border-top:1.2px solid black; width:280px; margin:0 auto"></div><span style="font-size:8.5pt; font-weight:bold; text-transform:uppercase">Assinatura do Nomeado</span></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTfbQGQlpSRzsc_RJ4BaZ-qjgJvcA6qduKX5EmgKSqVyNTzPcxvLJviA0JF0J3D1zf5Y7D8XZ5GctEc/pub?gid=0&single=true&output=csv';
+    let database = [];
+
+    async function init() {
+        try {
+            const r = await fetch(CSV_URL + `?t=${Date.now()}`);
+            const t = await r.text();
+            database = t.split('\n').slice(1).map(l => {
+                const c = l.split(',');
+                return { lot: c[0]?.trim(), car: c[1]?.trim(), sim: c[2]?.trim() };
+            }).filter(i => i.lot);
+            const s = document.getElementById('f1_lot');
+            [...new Set(database.map(x => x.lot))].forEach(x => s.innerHTML += `<option value="${x}">${x}</option>`);
+        } catch(e) {}
+    }
+
+    function filtCargos() {
+        const l = document.getElementById('f1_lot').value;
+        const s = document.getElementById('f1_car');
+        s.innerHTML = '<option value="">Selecione...</option>';
+        database.filter(x => x.lot === l).forEach(x => s.innerHTML += `<option value="${x.car}">${x.car}</option>`);
+    }
+
+    function vincSim() {
+        const l = document.getElementById('f1_lot').value;
+        const c = document.getElementById('f1_car').value;
+        const f = database.find(x => x.lot === l && x.car === c);
+        document.getElementById('f1_sim').value = f ? f.sim : '';
+    }
+
+    function gerarF1() {
+        document.getElementById('o2_hoje').innerText = new Date().toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
+        // Lógica F1 simplificada...
+    }
+
+    function gerarF2() {
+        document.getElementById('o2_nome').innerText = document.getElementById('f2_nome').value;
+        document.getElementById('o2_nasc').innerText = document.getElementById('f2_nasc').value;
+        document.getElementById('o2_civil').innerText = document.getElementById('f2_civil').value;
+        document.getElementById('o2_docs').innerText = `CPF: ${document.getElementById('f2_cpf').value} / RG: ${document.getElementById('f2_rg').value}`;
+        document.getElementById('o2_fili').innerText = `${document.getElementById('f2_pa1').value} / ${document.getElementById('f2_pa2').value}`;
+        document.getElementById('o2_end').innerText = document.getElementById('f2_end').value;
+        
+        // Mapeamento de todos os 5 dependentes
+        for(let i=1; i<=5; i++){
+            const n = document.getElementById(`f2_h${i}n`).value;
+            const c = document.getElementById(`f2_h${i}c`).value;
+            document.getElementById(`o2_d${i}`).innerText = n ? `${n} (CPF: ${c})` : '---';
+        }
+
+        document.getElementById('o2_hoje').innerText = new Date().toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
+        
+        const doc = document.getElementById('pdfF2');
+        doc.style.display = 'block';
+        html2pdf().from(doc).set({ margin:0, filename:'Formulario_2.pdf', html2canvas:{scale:2} }).save().then(()=>doc.style.display='none');
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
